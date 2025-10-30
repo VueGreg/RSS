@@ -1,0 +1,41 @@
+services:
+  rss-scraper:
+    build: ./rss-scraper
+    restart: always
+    ports:
+      - "3001:3001"
+
+  rsshub:
+    image: diygod/rsshub
+    restart: always
+    ports:
+      - "1200:1200"
+    environment:
+      NODE_ENV: production
+      CACHE_TYPE: redis
+      REDIS_URL: "redis://redis:6379/"
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    restart: always
+    volumes:
+      - redis-data:/data
+
+  freshrss:
+    image: freshrss/freshrss
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      - CRON_MIN=15,45
+      - TZ=Europe/Paris
+    volumes:
+      - freshrss-data:/var/www/FreshRSS/data
+      - freshrss-extensions:/var/www/FreshRSS/extensions
+
+volumes:
+  redis-data:
+  freshrss-data:
+  freshrss-extensions:
